@@ -16,6 +16,7 @@ import {
   SupportTab,
   PaymentsTab,
 } from './metric-tabs'
+import { VerificationLogsTab } from './verification-logs-tab'
 
 const TABS = [
   { value: 'users', label: 'Users', Component: UsersTab },
@@ -26,6 +27,7 @@ const TABS = [
   { value: 'insights', label: 'Data Insights', Component: InsightsTab },
   { value: 'support', label: 'Support', Component: SupportTab },
   { value: 'payments', label: 'Payments', Component: PaymentsTab },
+  { value: 'verification', label: 'Verification Logs', Component: VerificationLogsTab },
 ] as const
 
 export function AdminDashboard({ adminEmail }: { adminEmail: string }) {

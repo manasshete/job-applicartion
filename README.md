@@ -104,7 +104,7 @@ lib/
   rate-limit.ts           Per-user API rate limiting
   site-config.ts          Brand + SEO constants
 scripts/
-  001_ … 014_*.sql        Database migrations (run in order)
+  001_ … 016_*.sql        Database migrations (run in order)
   seed-test-data.mjs      Seed data for a test project
   model-bench.mjs         Benchmark AI models on the app's prompts
 proxy.ts                  Redirects signed-out users away from /dashboard, /settings, /admin
@@ -190,6 +190,8 @@ The schema lives in `scripts/` as numbered SQL migrations. In the Supabase dashb
 | `012_auth_hardening.sql` | Login/sign-up rate limits, sign-up-by-IP logging |
 | `013_ui_redesign.sql` | Columns used by the redesigned UI |
 | `014_signup_document_tokens.sql` | Free sign-ups get 5 extraction + 2 document credits |
+| `015_email_verification_v2.sql` | Email verification columns & token index on `app_users` |
+| `016_email_verification_logs.sql` | Supabase audit log table (`email_verification_logs`) for verification events |
 
 All migrations are safe to re-run. `scripts/all_migrations.sql` is an older bundle that only covers the early migrations, so use the numbered files.
 
@@ -266,6 +268,8 @@ All routes live under `app/api/`. Unless noted, they require a signed-in user.
 | POST | `/api/auth/sign-up` | Create account `{ email, password }` (public) |
 | POST | `/api/auth/login` | Log in `{ email, password }` (public) |
 | POST | `/api/auth/logout` | Log out |
+| GET | `/api/auth/verify-email` | Verify email with `?token=<hex>` (public) |
+| POST | `/api/auth/resend-verification` | Resend verification email to signed-in user |
 | POST | `/api/auth/forgot-password` | Email a reset link (public) |
 | POST | `/api/auth/reset-password` | Set a new password with a reset token (public) |
 | GET / PATCH | `/api/profile` | Read / update profile |
@@ -286,6 +290,7 @@ All routes live under `app/api/`. Unless noted, they require a signed-in user.
 | POST | `/api/subscription`, `/api/subscription/change-tier` | Plan changes |
 | POST | `/api/payment/create-order`, `/api/payment/verify` | Razorpay checkout |
 | GET | `/api/admin/metrics`, `/api/admin/users` | Admin only |
+| GET | `/api/admin/verification-logs` | Admin only: Supabase email verification audit logs |
 | POST | `/api/admin/users/subscription` | Admin only: change a user's plan |
 | GET | `/api/cron/grant-free-tokens` | Vercel Cron only (`Authorization: Bearer $CRON_SECRET`) |
 

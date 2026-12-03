@@ -11,6 +11,7 @@ import { ThemeCycle, ThemeSwitch } from './theme'
 import { useApp } from './app-context'
 import { CommandPalette } from './command-palette'
 import { CreditsBanner } from './credits-banner'
+import { VerifyEmailBanner } from './verify-email-banner'
 
 type NavKey = 'next' | 'apps' | 'add' | 'docs' | 'analytics' | 'settings'
 
@@ -207,6 +208,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </span>
         </header>
 
+        <VerifyEmailBanner />
         <CreditsBanner />
         <main id="main" style={{ flex: 1, minWidth: 0 }}>{children}</main>
         <CommandPalette open={searchOpen} onOpenChange={setSearchOpen} />

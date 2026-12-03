@@ -15,14 +15,32 @@ export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
   const claims = await verifySession(cookieStore.get(SESSION_COOKIE)?.value)
   if (!claims) return null
 
-  const { data, error } = await createAdminClient()
+  const admin = createAdminClient()
+  let tokenVersion: number | null = null
+  let emailVerified = claims.emailVerified
+
+  const full = await admin
     .from('app_users')
-    .select('token_version')
+    .select('token_version, email_verified')
     .eq('id', claims.id)
     .maybeSingle()
 
-  if (error || !data || data.token_version !== claims.tokenVersion) return null
-  return { id: claims.id, email: claims.email, emailVerified: claims.emailVerified }
+  if (full.error && full.error.message.includes('email_verified')) {
+    const fallback = await admin
+      .from('app_users')
+      .select('token_version')
+      .eq('id', claims.id)
+      .maybeSingle()
+    if (fallback.error || !fallback.data) return null
+    tokenVersion = fallback.data.token_version
+  } else {
+    if (full.error || !full.data) return null
+    tokenVersion = full.data.token_version
+    emailVerified = full.data.email_verified === true
+  }
+
+  if (tokenVersion !== claims.tokenVersion) return null
+  return { id: claims.id, email: claims.email, emailVerified }
 })
 
 /** The raw session JWT, used as the Supabase access token. */

@@ -100,6 +100,29 @@ function Settings() {
   const initial = params.get('tab')
   const [tab, setTab] = useState<Tab>(TABS.some(([k]) => k === initial) ? (initial as Tab) : 'plan')
   const [name, setName] = useState(account.name)
+  const [resendingVerify, setResendingVerify] = useState(false)
+  const [verifySent, setVerifySent] = useState(false)
+
+  const handleResendVerify = async () => {
+    setResendingVerify(true)
+    try {
+      const res = await fetch('/api/auth/resend-verification', { method: 'POST' })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        app.toast(data.error || 'Could not resend verification email.')
+        return
+      }
+      if (data.alreadyVerified) {
+        app.toast('Your email is already verified.')
+        router.refresh()
+        return
+      }
+      setVerifySent(true)
+      app.toast(`Verification link sent to ${account.email}.`)
+    } finally {
+      setResendingVerify(false)
+    }
+  }
 
   useEffect(() => setName(account.name), [account.name])
 
@@ -285,7 +308,33 @@ function Settings() {
       {tab === 'profile' && (
         <section style={{ marginTop: 32, maxWidth: 480, display: 'flex', flexDirection: 'column', gap: 24 }}>
           <label className="fld"><span className="fl">Display name</span><input className="inp" value={name} onChange={(e) => setName(e.target.value)} /></label>
-          <div className="fld"><span className="fl">Email</span><span>{account.email}</span></div>
+          <div className="fld">
+            <span className="fl">Email</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+              <span>{account.email}</span>
+              <span
+                className="muted"
+                style={{
+                  fontSize: 'var(--text-xs)',
+                  color: account.emailVerified ? 'var(--st-offer, #10b981)' : 'var(--flag-ink, #d97706)',
+                  fontWeight: 500,
+                }}
+              >
+                {account.emailVerified ? 'Verified' : 'Unverified'}
+              </span>
+              {account.emailVerified === false && (
+                <button
+                  type="button"
+                  className="btn btn-q"
+                  style={{ minHeight: 30, fontSize: 'var(--text-xs)' }}
+                  disabled={resendingVerify || verifySent}
+                  onClick={() => void handleResendVerify()}
+                >
+                  {resendingVerify ? 'Sending…' : verifySent ? 'Link sent' : 'Resend verification email'}
+                </button>
+              )}
+            </div>
+          </div>
           <div><button className="btn btn-p" disabled={!name.trim() || name.trim() === account.name} onClick={() => app.saveName(name)}>Save</button></div>
           <div className="fld">
             <span className="fl">Theme</span>

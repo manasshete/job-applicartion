@@ -4,8 +4,7 @@ import { isDisposableEmail } from '@/lib/disposable-domains'
 import { SESSION_COOKIE, sessionCookieOptions, signSession } from '@/lib/auth/session'
 import { hashPassword, MIN_PASSWORD_LENGTH } from '@/lib/auth/password'
 import { getClientIp, isSameOrigin, normalizeEmail, readAuthBody } from '@/lib/auth/request'
-import { sendEmailVerificationEmail } from '@/lib/email/resend'
-import crypto from 'crypto'
+import { getRequestAuditMeta, issueVerificationEmail } from '@/lib/auth/verification-log'
 
 /**
  * POST /api/auth/sign-up
@@ -85,29 +84,15 @@ export async function POST(request: NextRequest) {
       if (logError) console.warn('[v0] Failed to log signup IP:', logError.message)
     }
 
-    // Generate a 32-byte hex verification token (only if migration 015 has been applied)
-    const verificationToken = crypto.randomBytes(32).toString('hex')
-    const { error: tokenError } = await admin
-      .from('app_users')
-      .update({
-        email_verification_token: verificationToken,
-        verification_sent_at: new Date().toISOString(),
-      })
-      .eq('id', user.id)
-
-    if (tokenError) {
-      // If the columns don't exist yet, just skip — login still works without verification
-      if (!tokenError.message.includes('does not exist')) {
-        console.warn('[v0] Failed to store verification token:', tokenError.message)
-      }
-    } else {
-      // Fire and forget — don't block signup if email fails
-      const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'
-      const verifyUrl = `${siteUrl}/api/auth/verify-email?token=${verificationToken}`
-      sendEmailVerificationEmail(user.email, verifyUrl).catch((err) =>
-        console.error('[v0] Failed to send verification email:', err)
-      )
-    }
+    // Fire and forget — generates token, sends email, and logs outcome to email_verification_logs
+    const { ipAddress, userAgent } = getRequestAuditMeta(request)
+    void issueVerificationEmail({
+      userId: user.id,
+      email: user.email,
+      event: 'sent',
+      ipAddress,
+      userAgent,
+    })
 
     const token = await signSession(
       { id: user.id, email: user.email, emailVerified: false },

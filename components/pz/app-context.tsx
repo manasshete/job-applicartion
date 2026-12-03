@@ -13,6 +13,7 @@ import { Modals, type ModalState } from './modals'
 export interface Account {
   name: string
   email: string
+  emailVerified?: boolean
   tier: SubscriptionTier
   status?: string | null
 }

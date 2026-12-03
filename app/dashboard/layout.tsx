@@ -42,6 +42,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
         initialAccount={{
           name: profile?.full_name?.trim() || user.email.split('@')[0],
           email: user.email,
+          emailVerified: user.emailVerified,
           tier: profile?.subscription_tier ?? 'free',
           status: profile?.subscription_status ?? (profile?.subscription_tier === 'free' ? null : 'active'),
         }}
