@@ -1,9 +1,14 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { siteConfig } from '@/lib/site-config'
 import { FREE_TOOLS } from '@/lib/tools'
 import { PLANS } from '@/lib/pz/plans'
 import { Link2, Plus } from 'lucide-react'
 import { Brand } from '@/components/pz/brand'
+
+export const metadata: Metadata = {
+  alternates: { canonical: '/' },
+}
 
 const FAQS = [
   { q: 'Will Pursuitz make things up on my CV?', a: 'Tailoring rewords and reorders what is already on your master CV. Changes to dates, job titles, qualifications and skills are flagged, and you approve the result before you can download it. AI can still make mistakes, so always proofread.' },

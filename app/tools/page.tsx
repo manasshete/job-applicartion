@@ -6,7 +6,7 @@ import { ToolIcon } from '@/components/tools/tool-icon'
 import { SignupCTA } from '@/components/tools/tools-chrome'
 
 export const metadata: Metadata = {
-  title: 'Free Job Search Tools — Pursuitz',
+  title: 'Free Job Search Tools',
   description:
     'Free tools for your job search: ATS resume scanner, resume readability checker, and cover letter generator. No sign-up required.',
   alternates: { canonical: '/tools' },

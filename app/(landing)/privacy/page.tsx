@@ -1,7 +1,12 @@
 import type { Metadata } from 'next'
 import { LegalPage, type LegalSection } from '@/components/pz/legal'
 
-export const metadata: Metadata = { title: 'Privacy Policy' }
+export const metadata: Metadata = {
+  title: 'Privacy Policy',
+  description:
+    'How Pursuitz collects, uses and protects your data, who it is shared with, and how to export or delete your account.',
+  alternates: { canonical: '/privacy' },
+}
 
 const SECTIONS: LegalSection[] = [
   {

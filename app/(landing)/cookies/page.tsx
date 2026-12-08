@@ -2,7 +2,12 @@ import type { Metadata } from 'next'
 import { LegalPage, type LegalSection } from '@/components/pz/legal'
 import { ManageCookiesButton } from '@/components/pz/cookie-consent'
 
-export const metadata: Metadata = { title: 'Cookie Policy' }
+export const metadata: Metadata = {
+  title: 'Cookie Policy',
+  description:
+    'Which cookies and local storage Pursuitz uses, why, and how to manage your cookie preferences.',
+  alternates: { canonical: '/cookies' },
+}
 
 const SECTIONS: LegalSection[] = [
   {

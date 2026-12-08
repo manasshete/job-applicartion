@@ -1,7 +1,12 @@
 import type { Metadata } from 'next'
 import { LegalPage, type LegalSection } from '@/components/pz/legal'
 
-export const metadata: Metadata = { title: 'Refund and Cancellation Policy' }
+export const metadata: Metadata = {
+  title: 'Refund and Cancellation Policy',
+  description:
+    'How to cancel a Pursuitz subscription, when refunds apply, and how to request one.',
+  alternates: { canonical: '/refund' },
+}
 
 const SECTIONS: LegalSection[] = [
   {

@@ -1,44 +1,21 @@
 import type { MetadataRoute } from 'next'
 import { siteConfig } from '@/lib/site-config'
 
+// Only list real, indexable public pages. lastModified/priority/changeFrequency
+// are omitted on purpose: they were build timestamps, not real change dates.
+const PATHS = [
+  '',
+  '/tools',
+  '/tools/ats-resume-scanner',
+  '/tools/resume-word-counter',
+  '/tools/cover-letter-generator',
+  '/privacy',
+  '/terms',
+  '/refund',
+  '/cookies',
+  '/data-deletion',
+]
+
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date()
-  return [
-    {
-      url: siteConfig.url,
-      lastModified: now,
-      changeFrequency: 'weekly',
-      priority: 1,
-    },
-    {
-      url: `${siteConfig.url}/privacy`,
-      lastModified: now,
-      changeFrequency: 'yearly',
-      priority: 0.3,
-    },
-    {
-      url: `${siteConfig.url}/terms`,
-      lastModified: now,
-      changeFrequency: 'yearly',
-      priority: 0.3,
-    },
-    {
-      url: `${siteConfig.url}/refund`,
-      lastModified: now,
-      changeFrequency: 'yearly',
-      priority: 0.3,
-    },
-    {
-      url: `${siteConfig.url}/cookies`,
-      lastModified: now,
-      changeFrequency: 'yearly',
-      priority: 0.3,
-    },
-    {
-      url: `${siteConfig.url}/data-deletion`,
-      lastModified: now,
-      changeFrequency: 'yearly',
-      priority: 0.3,
-    },
-  ]
+  return PATHS.map((p) => ({ url: `${siteConfig.url}${p}` }))
 }

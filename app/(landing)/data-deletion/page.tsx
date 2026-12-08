@@ -1,7 +1,12 @@
 import type { Metadata } from 'next'
 import { LegalPage, type LegalSection } from '@/components/pz/legal'
 
-export const metadata: Metadata = { title: 'Data Deletion Request' }
+export const metadata: Metadata = {
+  title: 'Data Deletion Request',
+  description:
+    'How to request permanent deletion of your Pursuitz account and personal data, what is removed, and how long it takes.',
+  alternates: { canonical: '/data-deletion' },
+}
 
 const SECTIONS: LegalSection[] = [
   {
